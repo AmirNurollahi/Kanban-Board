@@ -18,6 +18,4 @@ HTML5 • CSS3 • Vanilla JavaScript
 
 A modern Kanban Task Manager built with HTML, CSS, and Vanilla JavaScript.
 
-## Preview
 
-![Kanban Task Manager Overview](screenshots/overview.png)
