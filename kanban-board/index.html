@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A lightweight Kanban task manager built with vanilla HTML, CSS and JavaScript.">
+  <title>Kanban Board</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header__inner">
+      <div class="brand">
+        <span class="brand__logo" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/></svg>
+        </span>
+        <div>
+          <h1 class="brand__title">Kanban Board</h1>
+          <p class="brand__summary" id="board-summary" aria-live="polite">No tasks yet</p>
+        </div>
+      </div>
+      <button type="button" class="btn btn--primary" id="add-task-btn">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Add Task</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="board" id="board" aria-label="Kanban board"></main>
+
+  <!-- Task create / edit modal -->
+  <div class="modal" id="task-modal" hidden>
+    <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="task-modal-title" tabindex="-1">
+      <form class="task-form" novalidate>
+        <div class="modal__header">
+          <h2 class="modal__title" id="task-modal-title" data-modal-title>New task</h2>
+          <button type="button" class="icon-btn" data-close aria-label="Close dialog">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+
+        <div class="modal__body">
+          <div class="field">
+            <label class="field__label" for="task-title">Title <span class="field__required" aria-hidden="true">*</span></label>
+            <input class="field__input" id="task-title" name="title" type="text" maxlength="120" autocomplete="off" placeholder="e.g. Design the landing page" required aria-describedby="task-title-error">
+            <p class="field__error" id="task-title-error" data-error hidden></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="task-description">Description <span class="field__hint">(optional)</span></label>
+            <textarea class="field__input field__input--textarea" id="task-description" name="description" rows="4" maxlength="1000" placeholder="Add more details…"></textarea>
+            <p class="field__counter" data-counter>0 / 1000</p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="task-status">Column</label>
+            <div class="select-wrap">
+              <select class="field__input field__input--select" id="task-status" name="status"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal__footer">
+          <button type="button" class="btn btn--ghost" data-close>Cancel</button>
+          <button type="submit" class="btn btn--primary" data-submit>Create task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete confirmation modal -->
+  <div class="modal" id="confirm-modal" hidden>
+    <div class="modal__panel modal__panel--small" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message" tabindex="-1">
+      <div class="modal__body confirm">
+        <span class="confirm__icon" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+        </span>
+        <h2 class="modal__title" id="confirm-title" data-confirm-title>Delete task?</h2>
+        <p class="confirm__message" id="confirm-message" data-confirm-message></p>
+      </div>
+      <div class="modal__footer">
+        <button type="button" class="btn btn--ghost" data-close data-cancel>Cancel</button>
+        <button type="button" class="btn btn--danger" data-confirm>Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Templates -->
+  <template id="column-template">
+    <section class="column">
+      <header class="column__header">
+        <span class="column__dot" aria-hidden="true"></span>
+        <h2 class="column__title"></h2>
+        <span class="column__count">0</span>
+        <button type="button" class="icon-btn column__add" data-add>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </header>
+      <div class="column__body">
+        <ul class="task-list"></ul>
+        <div class="empty-state">
+          <svg class="icon empty-state__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h4"/></svg>
+          <p class="empty-state__title">No tasks here</p>
+          <p class="empty-state__text"></p>
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <template id="card-template">
+    <li class="card" draggable="true" tabindex="0">
+      <div class="card__top">
+        <h3 class="card__title"></h3>
+        <div class="card__actions">
+          <button type="button" class="icon-btn icon-btn--sm" data-action="edit" aria-label="Edit task">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>
+          </button>
+          <button type="button" class="icon-btn icon-btn--sm icon-btn--danger" data-action="delete" aria-label="Delete task">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+          </button>
+        </div>
+      </div>
+      <p class="card__desc"></p>
+      <div class="card__meta">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+        <time class="card__date"></time>
+      </div>
+    </li>
+  </template>
+</body>
+</html>
