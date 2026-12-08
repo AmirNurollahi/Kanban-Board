@@ -14,3 +14,12 @@ A lightweight, responsive Kanban board built with **HTML, CSS, and Vanilla JavaS
 HTML5 • CSS3 • Vanilla JavaScript
 
 **No frameworks, libraries, or external dependencies.**
+# Kanban Task Manager
+
+A modern Kanban Task Manager built with HTML, CSS, and Vanilla JavaScript.
+
+## Preview
+
+![Dashboard Screenshot](screenshots/dashboard.png)
+
+![Task Management](screenshots/task-management.png)
