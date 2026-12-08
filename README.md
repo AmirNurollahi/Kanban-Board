@@ -20,6 +20,4 @@ A modern Kanban Task Manager built with HTML, CSS, and Vanilla JavaScript.
 
 ## Preview
 
-![Dashboard Screenshot](screenshots/dashboard.png)
-
-![Task Management](screenshots/task-management.png)
+![Kanban Task Manager Overview](screenshots/overview.png)
